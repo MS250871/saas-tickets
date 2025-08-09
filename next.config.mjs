@@ -1,4 +1,18 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+
+import path from 'path';
+const nextConfig = {
+  redirects: async () => [
+    {
+      source: '/logout',
+      destination: '/auth/logout',
+      permanent: true,
+    },
+  ],
+  webpack: (config) => {
+    config.resolve.alias['@'] = path.resolve('./src');
+    return config;
+  },
+};
 
 export default nextConfig;
