@@ -17,6 +17,7 @@ export const Login = ({
   const passwordRef = useRef(null);
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
+  console.log(tenant, tenantName, tenantDomain);
 
   const isPasswordRecovery = formType === FORM_TYPES.PASSWORD_RECOVERY;
   const isPasswordLogin = formType === FORM_TYPES.PASSWORD_LOGIN;
@@ -91,6 +92,7 @@ export const Login = ({
                     queryParams: {
                       access_type: 'offline',
                       prompt: 'consent',
+                      hd: tenantDomain,
                     },
                     redirectTo: window.location.origin + '/auth/verify-oauth',
                   },
