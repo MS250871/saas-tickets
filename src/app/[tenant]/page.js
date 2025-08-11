@@ -8,14 +8,12 @@ export default async function LoginPage({ searchParams, params }) {
   const resolved_params = await params;
   const tenant = resolved_params.tenant;
 
-  console.log(tenant);
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from('tenants')
     .select('*')
     .eq('id', tenant)
     .single();
-  console.log(data);
 
   if (error || !data) {
     notFound();

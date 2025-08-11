@@ -1,12 +1,12 @@
 import { FaUserCheck, FaUserLargeSlash } from 'react-icons/fa6';
+import { getSupabaseCookiesUtilClient } from '@/supabase-utils/cookiesUtilClient';
 
-const users = [
-  { id: 1, name: 'John Doe', job: 'Software Engineer', isAvailable: true },
-  { id: 2, name: 'Jane Smith', job: 'Product Manager', isAvailable: false },
-  { id: 3, name: 'Alice Johnson', job: 'UX Designer', isAvailable: true },
-];
-
-function UserList() {
+async function UserList({ params }) {
+  const resolved_params = await params;
+  const supabase = await getSupabaseCookiesUtilClient();
+  const { data: users, error } = await supabase.rpc('get_tenant_userlist', {
+    tenant_id: resolved_params.tenant,
+  });
   return (
     <table>
       <thead>
@@ -23,17 +23,17 @@ function UserList() {
             <td>{user.id}</td>
             <td
               style={{
-                color: user.isAvailable ? 'green' : 'red',
+                color: user.is_available ? 'green' : 'red',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
               }}
             >
-              {user.isAvailable ? <FaUserCheck /> : <FaUserLargeSlash />}
-              {user.name}
+              {user.is_available ? <FaUserCheck /> : <FaUserLargeSlash />}
+              {user.full_name}
             </td>
-            <td>{user.job}</td>
-            <td>{user.isAvailable ? 'Yes' : 'No'}</td>
+            <td>{user.job_title}</td>
+            <td>{user.is_available ? 'Yes' : 'No'}</td>
           </tr>
         ))}
       </tbody>

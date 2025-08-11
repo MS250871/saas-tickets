@@ -1,23 +1,45 @@
-import { TicketComments } from './TicketComments';
-import classes from './TicketDetails.module.css';
+import TicketDetails from './TicketDetails';
+import { getSupabaseCookiesUtilClient } from '@/supabase-utils/cookiesUtilClient';
+import { notFound } from 'next/navigation';
+
 export default async function TicketDetailsPage({ params }) {
   const resolved_params = await params;
-  const { id } = resolved_params;
+  const id = Number(resolved_params.id);
+
+  const supabase = await getSupabaseCookiesUtilClient();
+
+  const { data: ticket, error } = await supabase
+    .from('tickets')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error || !ticket) return notFound();
+
+  const supabase_user_id = (await supabase.auth.getUser()).data.user?.id;
+
+  const { data: serviceUser } = await supabase
+    .from('service_users')
+    .select('id')
+    .eq('supabase_user', supabase_user_id)
+    .single();
+
+  const isAuthor = serviceUser?.id === ticket.created_by;
+
+  const { created_at, title, description, status, author_name } = ticket;
+
+  const date = new Date(created_at).toLocaleString();
 
   return (
-    <article className={classes.ticketDetails}>
-      <header>
-        <strong>#{id}</strong> -{' '}
-        <strong className={classes.ticketStatusGreen}>Open</strong>
-        <br />
-        <small className={classes.authorAndDate}>
-          Created by <strong>Author Name</strong> at{' '}
-          <time>December 10th 2025</time>
-        </small>
-        <h2>Ticket title should be here</h2>
-      </header>
-      <section>Some details about the ticket should be here.</section>
-      <TicketComments />
-    </article>
+    <TicketDetails
+      id={id}
+      created_at={date}
+      title={title}
+      description={description}
+      status={status}
+      author_name={author_name}
+      isAuthor={isAuthor}
+      tenant={resolved_params.tenant}
+    />
   );
 }

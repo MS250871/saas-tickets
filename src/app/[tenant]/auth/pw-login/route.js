@@ -11,7 +11,7 @@ export async function POST(req, { params }) {
   const password = formData.get('password');
   const tenantUrl = (path) => buildUrl(path, tenant, req);
   // initialize supabase client
-  const supabase = getSupabaseCookiesUtilClient();
+  const supabase = await getSupabaseCookiesUtilClient();
   // sign in with email and password
   const { data, error } = await supabase.auth.signInWithPassword({
     email: email,

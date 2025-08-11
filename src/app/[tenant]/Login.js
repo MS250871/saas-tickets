@@ -17,7 +17,6 @@ export const Login = ({
   const passwordRef = useRef(null);
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
-  console.log(tenant, tenantName, tenantDomain);
 
   const isPasswordRecovery = formType === FORM_TYPES.PASSWORD_RECOVERY;
   const isPasswordLogin = formType === FORM_TYPES.PASSWORD_LOGIN;
@@ -36,7 +35,10 @@ export const Login = ({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN') {
-        const tenants = session?.user?.app_metadata?.tenants || [];
+        const {
+          data: { user },
+        } = supabase.auth.getUser();
+        const tenants = user?.app_metadata?.tenants || [];
         if (Array.isArray(tenants) && tenants.includes(tenant)) {
           router.push(getPath('/tickets'));
         } else {
@@ -46,10 +48,6 @@ export const Login = ({
       }
     });
     return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    console.log(window.location.origin + '/auth/verify-oauth');
   }, []);
 
   const handleSubmit = (e) => {
@@ -102,6 +100,9 @@ export const Login = ({
               <FcGoogle />
               <span style={{ marginLeft: '0.5rem' }}>Sign in with Google</span>
             </button>
+            <small style={{ fontSize: '0.65rem' }}>
+              Use only if your company uses google workspace
+            </small>
             <p style={{ textAlign: 'center', margin: '2rem 0' }}>OR</p>
           </div>
         )}

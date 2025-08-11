@@ -1,28 +1,10 @@
-'use client';
-import { useRef } from 'react';
+import TenantForm from './TicketForm';
 
-function CreateTicket() {
-  const ticketTitleRef = useRef(null);
-  const ticketDescriptionRef = useRef(null);
-  return (
-    <article>
-      <h3>Create a New Ticket</h3>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          alert('TODO: Add a new ticket');
-        }}
-      >
-        <input type="text" ref={ticketTitleRef} placeholder="Ticket Title" />
-        <textarea
-          ref={ticketDescriptionRef}
-          placeholder="Ticket Description"
-          rows={4}
-        />
-        <button type="submit">Create Ticket Now</button>
-      </form>
-    </article>
-  );
+async function CreateTicket({ params }) {
+  const resolved_params = await params;
+  const { tenant } = resolved_params;
+
+  return <TenantForm tenant={tenant} />;
 }
 
 export default CreateTicket;

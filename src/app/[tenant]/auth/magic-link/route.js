@@ -9,7 +9,6 @@ export async function POST(req, { params }) {
   const formData = await req.formData();
   const email = formData.get('email');
   const type = formData.get('type') === 'recovery' ? 'recovery' : 'magiclink';
-  console.log(email, type, tenant);
 
   const errorURL = buildUrl(`/error?type=${type}`, tenant, req);
   const thanksURL = buildUrl(`/magic-thanks?type=${type}`, tenant, req);
